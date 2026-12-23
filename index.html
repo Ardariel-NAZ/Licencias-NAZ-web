@@ -1,0 +1,880 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'unsafe-inline'; style-src 'unsafe-inline'; connect-src https://*.supabase.co; img-src 'self' data:; manifest-src 'self'">
+<meta name="theme-color" content="#0b1220">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Licencias NAZ">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" type="image/png" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-192.png">
+<title>Licencias NAZ</title>
+<style>
+  :root{--bg:#0b1220;--panel:#0f172a;--line:#1e293b;--tx:#f1f5f9;--mut:#94a3b8;--blue:#2563eb;--green:#22c55e;--red:#ef4444;--amber:#f59e0b;--gray:#64748b}
+  *{box-sizing:border-box}
+  [hidden]{display:none!important}
+  body{margin:0;background:var(--bg);color:var(--tx);font:14px system-ui,Segoe UI,sans-serif}
+  button,input,textarea{font:inherit;color:inherit}
+  button{cursor:pointer;border:1px solid #334155;background:#1e293b;border-radius:7px;padding:7px 12px}
+  button:hover{background:#273449}
+  button.pri{background:var(--blue);border-color:var(--blue)}
+  button.pri:hover{background:#1d4ed8}
+  button.dng{border-color:#7f1d1d;color:#fca5a5}
+  button.sm{padding:4px 8px;font-size:12px}
+  button:disabled{opacity:.5;cursor:default}
+  input,textarea{background:#020617;border:1px solid #334155;border-radius:7px;padding:8px 10px;width:100%}
+  input:focus,textarea:focus{outline:2px solid var(--blue);border-color:transparent}
+  label{display:block;margin:10px 0 4px;color:var(--mut);font-size:12px}
+  header{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between;padding:14px 20px;border-bottom:1px solid var(--line)}
+  header h1{margin:0;font-size:18px}
+  .row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+  main{padding:18px 20px;max-width:1500px;margin:auto}
+  .cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin-bottom:16px}
+  .card{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:12px 14px;cursor:pointer}
+  .card.on{outline:2px solid var(--blue)}
+  .card b{display:block;font-size:26px}
+  .card span{color:var(--mut);font-size:12px}
+  .bar{display:flex;flex-wrap:wrap;gap:10px;margin-bottom:12px;align-items:center}
+  .bar input[type=search]{max-width:340px}
+  .tablewrap{overflow:auto;border:1px solid var(--line);border-radius:10px}
+  table{width:100%;border-collapse:collapse;min-width:0}
+  th,td{padding:9px 10px;text-align:left;border-bottom:1px solid var(--line);white-space:normal}
+  td.key,td:nth-child(6),th{white-space:nowrap}
+  .badge{white-space:nowrap}
+  /* El tablero se adapta al ancho que le deja el panel de WhatsApp: primero oculta columnas secundarias, nunca recorta acciones. */
+  #dash{container-type:inline-size}
+  .extra{display:none;font-size:12px}
+  @container (max-width:1150px){
+    .extra{display:block}
+    th:nth-child(5),td:nth-child(5),th:nth-child(7),td:nth-child(7){display:none} /* Equipo y Última conexión */
+    .acts{min-width:0}
+  }
+  @container (max-width:820px){
+    main{padding:12px 10px}
+    th,td{padding:7px 6px}
+    td.key{font-size:11px;white-space:normal}
+    td.key button{padding:2px 5px}
+    .acts{gap:3px}
+    .acts button{padding:3px 5px;font-size:11px}
+    td div.mut{word-break:break-word}
+    .cards{grid-template-columns:repeat(auto-fit,minmax(105px,1fr))}
+    .card b{font-size:21px}
+    header{padding:10px}
+  }
+  th{background:var(--panel);color:var(--mut);font-weight:600;font-size:12px;position:sticky;top:0}
+  tr:hover td{background:#0f1a2e}
+  td.key{font:600 13px ui-monospace,Consolas,monospace}
+  .badge{display:inline-block;padding:2px 9px;border-radius:99px;font-size:12px;font-weight:600}
+  .b-ok{background:#14532d;color:#86efac}.b-unused{background:#334155;color:#cbd5e1}.b-sus{background:#7f1d1d;color:#fca5a5}.b-exp{background:#78350f;color:#fcd34d}.b-soon{background:#713f12;color:#fde68a}
+  .mut{color:var(--mut)}
+  .acts{display:flex;gap:5px;flex-wrap:wrap;white-space:normal}
+  dialog{background:var(--panel);color:var(--tx);border:1px solid #334155;border-radius:12px;padding:20px;width:min(520px,94vw)}
+  dialog::backdrop{background:#000a}
+  dialog h2{margin:0 0 6px;font-size:17px}
+  .two{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+  #login{min-height:100vh;display:grid;place-items:center}
+  #login form{width:340px;background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:26px}
+  #toast{position:fixed;bottom:18px;left:50%;transform:translateX(-50%);background:#1e293b;border:1px solid #334155;padding:10px 16px;border-radius:9px;display:none;z-index:9}
+  .err{color:#f87171;min-height:20px;margin-top:8px}
+  .demo{background:#78350f;color:#fde68a;padding:6px 20px;text-align:center;font-size:13px}
+  .log li{margin:4px 0}
+  .chips{display:flex;flex-wrap:wrap;gap:6px}
+  .chip{border-radius:99px;padding:4px 13px;font-size:13px;background:#0f172a}
+  .chip.on{background:var(--blue);border-color:var(--blue);color:#fff}
+  .ptag{display:inline-block;margin-left:6px;padding:1px 8px;border-radius:99px;font-size:11px;font-weight:600;background:#1e3a8a;color:#bfdbfe;vertical-align:middle}
+  button.wa{border-color:#166534;color:#86efac}
+  button.wa.alert{background:#166534;color:#fff}
+  #app{display:flex;height:100vh;overflow:hidden}
+  #dash{flex:1;min-width:0;min-height:0;overflow:auto}
+  #waSplit{width:7px;flex:none;cursor:col-resize;background:var(--line);touch-action:none}
+  #waSplit:hover,#waSplit.drag{background:var(--blue)}
+  #waPane{width:var(--waw,min(48vw,640px));flex:none;display:flex;flex-direction:column;border-left:1px solid var(--line);background:var(--panel)}
+  /* Posición del panel de WhatsApp: derecha (por defecto), abajo o arriba */
+  #app[data-pos=bottom],#app[data-pos=top]{flex-direction:column}
+  #app[data-pos=top]{flex-direction:column-reverse}
+  #app[data-pos=bottom] #waSplit,#app[data-pos=top] #waSplit{width:auto;height:7px;cursor:row-resize}
+  #app[data-pos=bottom] #waPane,#app[data-pos=top] #waPane{width:auto;height:var(--wah,45vh);border-left:0}
+  #app[data-pos=bottom] #waPane{border-top:1px solid var(--line)}
+  #app[data-pos=top] #waPane{border-bottom:1px solid var(--line)}
+  #waBar{display:flex;gap:6px;align-items:center;padding:8px 10px;border-bottom:1px solid var(--line)}
+  #waBar b{flex:1}
+  #waSlot{flex:1;min-height:0}
+  /* Celular: cada licencia es una tarjeta, los botones son más grandes y no hay columnas que recortar. */
+  @media (max-width:720px){
+    body{font-size:15px;padding-bottom:env(safe-area-inset-bottom)}
+    input,textarea{font-size:16px} /* evita el zoom automático de iOS al escribir */
+    button{min-height:42px}
+    button.sm{min-height:38px;padding:6px 11px;font-size:13px}
+    #app{height:100dvh}
+    header{padding:calc(10px + env(safe-area-inset-top)) 12px 10px}
+    header .row{width:100%}
+    header .row button{flex:1 1 auto}
+    main{padding:10px}
+    .cards{grid-template-columns:repeat(3,1fr);gap:8px}
+    .card{padding:8px 10px}
+    .card b{font-size:20px}
+    .card span{font-size:11px}
+    header .row{gap:6px}
+    header .row button{min-height:38px;padding:6px 8px;font-size:13px}
+    .bar input[type=search]{max-width:none;flex:1 1 100%}
+    .two{grid-template-columns:1fr}
+    dialog{max-height:92dvh;overflow:auto;padding:16px}
+    #login form{width:min(340px,92vw)}
+    #toast{width:max-content;max-width:92vw}
+    .tablewrap{border:0;overflow:visible}
+    .tablewrap table,.tablewrap tbody{display:block}
+    .tablewrap thead{display:none}
+    #rows tr{display:grid;grid-template-columns:1fr auto;gap:2px 10px;margin:0 0 10px;padding:12px;background:var(--panel);border:1px solid var(--line);border-radius:12px}
+    #rows td{display:block;padding:3px 0;border:0;background:none!important}
+    #rows td:nth-child(1){grid-column:2;grid-row:1;align-self:start}
+    #rows td:nth-child(1) input{width:22px;height:22px}
+    #rows td.key{grid-column:1;grid-row:1;font-size:14px;white-space:normal;word-break:break-all}
+    #rows td:nth-child(3){grid-column:1/-1;font-size:15px}
+    #rows td:nth-child(4),#rows td:nth-child(6){grid-column:1/-1}
+    #rows td:nth-child(5),#rows td:nth-child(7){display:none}
+    #rows td:nth-child(8){grid-column:1/-1;margin-top:8px}
+    #rows .extra{display:block}
+    .acts{gap:8px}
+    .acts button{flex:1 1 auto}
+  }
+</style>
+</head>
+<body>
+<div id="login" hidden>
+  <form id="loginForm">
+    <h1 style="margin:0 0 4px;font-size:19px">Licencias NAZ</h1>
+    <div class="mut" style="margin-bottom:12px">Acceso de administrador</div>
+    <label>Correo</label><input id="email" type="email" autocomplete="username" required>
+    <label>Contraseña</label><input id="pass" type="password" autocomplete="current-password" required>
+    <button class="pri" style="width:100%;margin-top:16px" id="loginBtn">Entrar</button>
+    <div class="err" id="loginErr"></div>
+  </form>
+</div>
+
+<div id="app" hidden>
+  <div id="dash">
+  <div class="demo" id="demoBar" hidden>Modo demostración: datos de ejemplo, no se guarda nada.</div>
+  <header>
+    <h1>Licencias NAZ</h1>
+    <div class="row">
+      <button id="bNew" class="pri">+ Nueva licencia</button>
+      <button id="bProd">Programas…</button>
+      <button id="bBatch">Generar lote…</button>
+      <button id="bRel">Actualizaciones…</button>
+      <button id="bCsv">Exportar CSV</button>
+      <button id="bWa" class="wa" hidden>WhatsApp <span id="waBadge"></span></button>
+      <button id="bRefresh">Actualizar</button>
+      <button id="bOut">Salir</button>
+    </div>
+  </header>
+  <main>
+    <div class="chips" id="prodBar" style="margin-bottom:12px"></div>
+    <div class="cards" id="cards"></div>
+    <div class="bar">
+      <input id="q" type="search" placeholder="Buscar clave, cliente, contacto, teléfono…">
+      <span class="mut" id="count"></span>
+      <span class="row" id="bulk" hidden>
+        <b id="nSel"></b>
+        <button class="sm dng" data-bulk="suspend">Suspender</button>
+        <button class="sm" data-bulk="activate">Reactivar</button>
+        <button class="sm" data-bulk="pay">Registrar pago</button>
+      </span>
+    </div>
+    <div class="tablewrap"><table>
+      <thead><tr><th><input type="checkbox" id="all" style="width:auto"></th><th>Clave</th><th>Cliente</th><th>Estado</th><th>Equipo</th><th>Vence</th><th>Última conexión</th><th>Acciones</th></tr></thead>
+      <tbody id="rows"></tbody>
+    </table></div>
+  </main>
+  </div>
+  <div id="waSplit" hidden title="Arrastra para cambiar el tamaño (doble clic: restablecer)"></div>
+  <aside id="waPane" hidden>
+    <div id="waBar">
+      <b>WhatsApp</b>
+      <button class="sm" id="waPos" title="Cambiar de lugar el panel: derecha, abajo o arriba">Derecha</button>
+      <button class="sm" id="waBack" title="Atrás">←</button>
+      <button class="sm" id="waFwd" title="Adelante">→</button>
+      <button class="sm" id="waReload" title="Recargar">⟳</button>
+      <button class="sm" id="waOut" title="Alejar">−</button>
+      <span class="mut" id="waZ" style="min-width:42px;text-align:center"></span>
+      <button class="sm" id="waIn" title="Acercar">+</button>
+      <button class="sm" id="waAuto" title="Zoom automático">Auto</button>
+      <button class="sm" id="waClose" title="Cerrar el panel">✕</button>
+    </div>
+    <div id="waSlot"></div>
+  </aside>
+</div>
+
+<dialog id="dEdit">
+  <h2 id="eTitle">Editar licencia</h2>
+  <div class="mut" id="eKey" style="font-family:ui-monospace,Consolas,monospace"></div>
+  <label>Programa</label><div class="chips" id="eProd"></div>
+  <label>Cliente</label><input id="eName">
+  <div class="two"><div><label>Contacto</label><input id="eContact"></div><div><label>Celular (WhatsApp)</label><input id="ePhone" type="tel" placeholder="0991234567"></div></div>
+  <div class="two"><div><label>Vence el (vacío = no vence)</label><input id="eExp" type="date"></div><div><label>Motivo de suspensión</label><input id="eReason" placeholder="Ej. falta de pago"></div></div>
+  <label>Notas</label><textarea id="eNotes" rows="3"></textarea>
+  <div class="row" style="justify-content:flex-end;margin-top:16px"><button id="eCancel">Cancelar</button><button id="eSave" class="pri">Guardar</button></div>
+</dialog>
+
+<dialog id="dBatch">
+  <h2>Generar lote de licencias</h2>
+  <div class="mut">Claves aleatorias nuevas, sin asignar. Después se descarga un CSV con ellas.</div>
+  <label>Programa</label><div class="chips" id="bProdBox"></div>
+  <label>Cantidad (1 a 200)</label><input id="bN" type="number" min="1" max="200" value="10">
+  <label>Nombre inicial</label><input id="bName" value="Sin asignar">
+  <div class="row" style="justify-content:flex-end;margin-top:16px"><button id="bCancel">Cancelar</button><button id="bGo" class="pri">Generar</button></div>
+</dialog>
+
+<dialog id="dReason">
+  <h2>Suspender licencia</h2>
+  <div class="mut">Se bloqueará en su próxima verificación (máx. 6 h con el programa abierto).</div>
+  <label>Motivo (opcional)</label><input id="rText" value="Falta de pago">
+  <div class="row" style="justify-content:flex-end;margin-top:16px"><button id="rCancel">Cancelar</button><button id="rOk" class="pri dng">Suspender</button></div>
+</dialog>
+
+<dialog id="dPay">
+  <h2>Registrar pago</h2>
+  <div class="mut" id="pFor"></div>
+  <div class="row" style="margin-top:16px;gap:10px">
+    <button class="pri" data-plan="d30">30 días</button>
+    <button class="pri" data-plan="m6">6 meses</button>
+    <button class="pri" data-plan="y1">1 año</button>
+  </div>
+  <div class="row" style="justify-content:flex-end;margin-top:16px"><button id="pCancel">Cancelar</button></div>
+</dialog>
+
+<dialog id="dProd" style="width:min(760px,95vw)">
+  <h2>Programas</h2>
+  <div class="mut">Cada programa que hagamos usa este mismo servidor de licencias. Una clave solo sirve en el programa para el que se creó.</div>
+  <div id="prodList" style="margin:12px 0;max-height:240px;overflow:auto"></div>
+  <h2 style="font-size:15px;margin-top:14px">Agregar un programa</h2>
+  <div class="two">
+    <div><label>Nombre (ej. BarTune)</label><input id="pName" placeholder="BarTune"></div>
+    <div><label>Prefijo de las claves (2 a 6 letras)</label><input id="pPrefix" placeholder="BAR" maxlength="6" style="text-transform:uppercase"></div>
+  </div>
+  <label>Identificador interno (se propone solo; no se puede cambiar después)</label><input id="pCode" placeholder="bartune">
+  <div class="row" style="justify-content:flex-end;margin-top:14px"><button id="pClose">Cerrar</button><button id="pAdd" class="pri">Agregar programa</button></div>
+</dialog>
+
+<dialog id="dRel" style="width:min(760px,95vw)">
+  <h2 id="relTitle">Actualizaciones</h2>
+  <div class="chips" id="relProdBox" style="margin:8px 0"></div>
+  <div class="mut">Los clientes revisan al abrir el programa (y cada 6 h). Si hay una versión más nueva, la descargan, verifican su huella y se actualizan solos.</div>
+  <div id="relList" style="margin:12px 0;max-height:210px;overflow:auto"></div>
+  <h2 style="font-size:15px;margin-top:14px">Publicar una versión nueva</h2>
+  <ol class="mut" style="margin:6px 0 0;padding-left:18px;font-size:12px;line-height:1.5">
+    <li>Compila el programa con la versión nueva (sube el número en <code>package.json</code>).</li>
+    <li>Sube el .exe a un <b>Release de GitHub</b> y copia el enlace de descarga del archivo.</li>
+    <li>Elige aquí el mismo .exe (se calcula su huella) y pega el enlace.</li>
+  </ol>
+  <div class="two">
+    <div><label>Versión (ej. 1.0.1)</label><input id="rVer" placeholder="1.0.1" inputmode="numeric"></div>
+    <div><label>Archivo .exe (para la huella)</label><input id="rFile" type="file" accept=".exe"></div>
+  </div>
+  <div class="mut" id="rHash" style="font-size:12px;margin-top:4px;word-break:break-all"></div>
+  <label>Enlace de descarga (https)</label><input id="rUrl" placeholder="https://github.com/…/releases/download/v1.0.1/Programa-1.0.1.exe">
+  <label>Novedades (se muestran al cliente)</label><textarea id="rNotes" rows="3"></textarea>
+  <label style="display:flex;gap:8px;align-items:center;color:var(--tx)"><input id="rMand" type="checkbox" style="width:auto"> Obligatoria: el programa no sigue sin actualizarse</label>
+  <div class="row" style="justify-content:flex-end;margin-top:14px"><button id="rPub" class="pri">Publicar versión</button></div>
+
+  <h2 style="font-size:15px;margin-top:22px;padding-top:14px;border-top:1px solid var(--bd,#334155)">Subir un parche</h2>
+  <div class="mut" style="font-size:12px;line-height:1.5">Un <b>parche</b> (.arcapatch, ~1 MB) trae el servidor y el panel corregidos o con mejoras: los clientes lo aplican solos, sin reinstalar. Solo llega a los equipos con la versión base indicada dentro del parche. Los parches existen hoy para ArcaDesk Pro: se generan en <code>taxi-dispatch</code> con <code>npm run parche -- --version 1.0.1</code>.</div>
+  <div class="two">
+    <div><label>Archivo del parche (.arcapatch)</label><input id="ptFile" type="file" accept=".arcapatch"></div>
+    <div><label>¿Dónde guardarlo?</label>
+      <div class="chips" id="ptWhere" style="margin-top:4px"><button type="button" class="chip on" data-w="storage">Subirlo aquí (Supabase)</button><button type="button" class="chip" data-w="url">Ya lo subí: pegar enlace</button></div>
+    </div>
+  </div>
+  <div id="ptInfo" class="mut" style="font-size:12px;margin-top:4px;word-break:break-all"></div>
+  <div id="ptUrlBox" hidden><label>Enlace de descarga (https)</label><input id="ptUrl" placeholder="https://…/ArcaDeskPro-parche-1.0.1.arcapatch"></div>
+  <label>Novedades (se muestran al cliente)</label><textarea id="ptNotes" rows="2"></textarea>
+  <label style="display:flex;gap:8px;align-items:center;color:var(--tx)"><input id="ptMand" type="checkbox" style="width:auto"> Obligatorio: el programa no sigue sin aplicarlo</label>
+  <div class="row" style="justify-content:flex-end;margin-top:14px"><button id="rClose">Cerrar</button><button id="ptPub" class="pri">Subir y publicar parche</button></div>
+</dialog>
+
+<dialog id="dLog"><h2 id="lTitle">Historial</h2><ul class="log" id="lList" style="padding-left:18px"></ul><div class="row" style="justify-content:flex-end"><button id="lClose">Cerrar</button></div></dialog>
+<div id="toast"></div>
+
+<script src="vendor/supabase.js"></script>
+<script>
+const SUPABASE_URL = 'https://hsuxkqxuryjkrsisvjvm.supabase.co';
+const SUPABASE_KEY = 'sb_publishable_Iid9y0LK40Rsh6wJ-Z6hsA_03mfSPai';
+const DEMO = new URLSearchParams(location.search).has('demo');
+const $ = (id) => document.getElementById(id);
+const DAY = 86400e3;
+
+// ───────── Capa de datos (Supabase, o datos de ejemplo en modo demo) ─────────
+let api, MULTI_OK = true;
+const LEGACY_PRODUCT = { code: 'arcadesk-pro', name: 'ArcaDesk Pro', key_prefix: 'ARCA' };
+if (DEMO) {
+  const now = Date.now(), iso = (d) => new Date(now + d * DAY).toISOString();
+  let seq = 100, rows = [
+    { id: 1, key_code: 'ARCA-2026-ADMIN', client_name: 'Central Principal', is_active: true, hardware_id: 'aaaabbbbccccdddd', expires_at: null, activated_at: iso(-60), last_seen_at: iso(-0.01), created_at: iso(-90), contact: 'Daniel', phone: '0990000000', notes: '', suspended_reason: null },
+    { id: 2, key_code: 'ARCA-MJ7R-CKEP-262P', client_name: 'Coop. Los Andes', is_active: true, hardware_id: '1111222233334444', expires_at: iso(4), activated_at: iso(-20), last_seen_at: iso(-0.2), created_at: iso(-30), contact: 'Sr. Pérez', phone: '0981112222', notes: 'Paga el 1 de cada mes', suspended_reason: null },
+    { id: 3, key_code: 'ARCA-L6BN-GW5H-UR5C', client_name: 'Taxis Quito Norte', is_active: false, hardware_id: '5555666677778888', expires_at: iso(-3), activated_at: iso(-50), last_seen_at: iso(-4), created_at: iso(-60), contact: '', phone: '', notes: '', suspended_reason: 'Falta de pago' },
+    { id: 4, key_code: 'ARCA-CTGX-FB9X-CV8L', client_name: 'Sin asignar #003', is_active: true, hardware_id: null, expires_at: null, activated_at: null, last_seen_at: null, created_at: iso(-2), contact: '', phone: '', notes: '', suspended_reason: null },
+    { id: 5, key_code: 'ARCA-5TWM-JJ4G-C9XR', client_name: 'Coop. Sur Unido', is_active: true, hardware_id: '9999000011112222', expires_at: iso(-1), activated_at: iso(-40), last_seen_at: iso(-2), created_at: iso(-45), contact: '', phone: '', notes: '', suspended_reason: null },
+    { id: 6, key_code: 'BAR-K7QM-2XPD-9WTN', product: 'bartune', client_name: 'Bar El Rincón', is_active: true, hardware_id: '7777888899990000', expires_at: iso(20), activated_at: iso(-12), last_seen_at: iso(-1), created_at: iso(-15), contact: 'Marcos', phone: '0987654321', notes: '', suspended_reason: null },
+  ];
+  let prodRows = [{ code: 'arcadesk-pro', name: 'ArcaDesk Pro', key_prefix: 'ARCA' }, { code: 'bartune', name: 'BarTune', key_prefix: 'BAR' }];
+  api = {
+    prodList: async () => prodRows.map((p) => ({ ...p })),
+    prodInsert: async (p) => { if (prodRows.some((x) => x.code === p.code || x.key_prefix === p.key_prefix)) throw new Error('Ya existe un programa con ese identificador o prefijo.'); prodRows.push({ ...p }); },
+    prodRemove: async (code) => { if (rows.some((r) => (r.product || 'arcadesk-pro') === code)) throw new Error('Ese programa tiene licencias: no se puede eliminar.'); prodRows = prodRows.filter((p) => p.code !== code); },
+    list: async () => rows.map((r) => ({ ...r })),
+    update: async (ids, patch) => { rows.forEach((r) => { if (ids.includes(r.id)) Object.assign(r, patch); }); },
+    insert: async (list) => { list.forEach((r) => rows.push({ id: ++seq, is_active: true, hardware_id: null, created_at: new Date().toISOString(), ...r })); },
+    remove: async (ids) => { rows = rows.filter((r) => !ids.includes(r.id)); },
+    log: async (id) => [{ at: new Date().toISOString(), actor: 'demo', event: 'Creada', detail: '' }],
+    relList: async () => relRows.map((r) => ({ ...r })),
+    relInsert: async (r) => { relRows.unshift({ id: Date.now(), created_at: new Date().toISOString(), published: true, kind: 'full', ...r }); },
+    relUpdate: async (id, patch) => { relRows.forEach((r) => { if (r.id === id) Object.assign(r, patch); }); },
+    relRemove: async (id) => { relRows = relRows.filter((r) => r.id !== id); },
+    fileUpload: async (name, file) => { window.__uploads = (window.__uploads || []).concat(name); return 'https://demo.supabase.co/storage/v1/object/public/parches/' + name; },
+    fileRemove: async (url) => { window.__uploads = (window.__uploads || []).filter((n) => !url.endsWith(n)); },
+  };
+  var relRows = [{ id: 1, version: '1.0.0', url: 'https://github.com/ejemplo/arcadesk/releases/download/v1.0.0/ArcaDeskPro-1.0.0.exe', sha256: 'a'.repeat(64), size_bytes: 110e6, notes: 'Primera versión.', mandatory: false, published: true, created_at: iso(-10) }];
+} else {
+  var sb = supabase.createClient(SUPABASE_URL, SUPABASE_KEY, { auth: { persistSession: true, autoRefreshToken: true } });
+  const chk = (r) => { if (r.error) throw new Error(r.error.message); return r.data; };
+  api = {
+    // Si todavía no se ejecutó sql/5-multi-programa.sql, se trabaja como antes con un solo programa (ArcaDesk Pro).
+    prodList: async () => { const r = await sb.from('products').select('*').order('created_at'); if (r.error) { MULTI_OK = false; return null; } return r.data; },
+    prodInsert: async (p) => { const r = await sb.from('products').insert(p); if (r.error) throw new Error(/duplicate|unique/i.test(r.error.message) ? 'Ya existe un programa con ese identificador o prefijo.' : r.error.message); },
+    prodRemove: async (code) => { const r = await sb.from('products').delete().eq('code', code); if (r.error) throw new Error(/foreign key|violates/i.test(r.error.message) ? 'Ese programa tiene licencias o versiones: no se puede eliminar.' : r.error.message); },
+    list: async () => chk(await sb.from('licenses').select('*').order('id')),
+    update: async (ids, patch) => chk(await sb.from('licenses').update(patch).in('id', ids)),
+    insert: async (list) => chk(await sb.from('licenses').insert(list)),
+    remove: async (ids) => chk(await sb.from('licenses').delete().in('id', ids)),
+    log: async (id) => chk(await sb.from('license_log').select('*').eq('license_id', id).order('at', { ascending: false }).limit(100)),
+    relList: async () => chk(await sb.from('app_releases').select('*').order('created_at', { ascending: false })),
+    relInsert: async (r) => {
+      const res = await sb.from('app_releases').insert(r);
+      if (res.error && /product/.test(res.error.message) && !/duplicate/.test(res.error.message)) throw new Error('Falta ejecutar sql/5-multi-programa.sql en Supabase (SQL Editor).');
+      if (res.error && /kind|base_version|app_releases_uniq/.test(res.error.message) && !/duplicate/.test(res.error.message)) throw new Error('Falta ejecutar sql/4-parches.sql en Supabase (SQL Editor).');
+      if (res.error && /duplicate/.test(res.error.message)) throw new Error('Ya hay una versión o parche igual para esa base.');
+      return chk(res);
+    },
+    relUpdate: async (id, patch) => chk(await sb.from('app_releases').update(patch).eq('id', id)),
+    relRemove: async (id) => chk(await sb.from('app_releases').delete().eq('id', id)),
+    // Parches: se guardan en el bucket público «parches» de Supabase Storage (solo el administrador puede escribir).
+    fileUpload: async (name, file) => {
+      const up = await sb.storage.from('parches').upload(name, file, { contentType: 'application/octet-stream', upsert: false });
+      if (up.error) throw new Error(/bucket not found/i.test(up.error.message) ? 'Falta ejecutar sql/4-parches.sql en Supabase (crea el almacenamiento «parches»).' : /already exists|duplicate/i.test(up.error.message) ? 'Ese parche ya está subido.' : up.error.message);
+      return sb.storage.from('parches').getPublicUrl(name).data.publicUrl;
+    },
+    fileRemove: async (url) => { const m = /\/object\/public\/parches\/(.+)$/.exec(url); if (m) await sb.storage.from('parches').remove([decodeURIComponent(m[1])]); },
+  };
+}
+
+// ───────── Utilidades ─────────
+const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const fmtDate = (v) => (v ? new Date(v).toLocaleDateString('es-EC', { day: '2-digit', month: 'short', year: 'numeric' }) : '—');
+function ago(v) {
+  if (!v) return 'nunca';
+  const s = (Date.now() - new Date(v)) / 1000;
+  if (s < 90) return 'hace un momento';
+  if (s < 3600) return `hace ${Math.round(s / 60)} min`;
+  if (s < 86400) return `hace ${Math.round(s / 3600)} h`;
+  return `hace ${Math.round(s / 86400)} d`;
+}
+let toastT;
+function toast(msg) { const t = $('toast'); t.textContent = msg; t.style.display = 'block'; clearTimeout(toastT); toastT = setTimeout(() => (t.style.display = 'none'), 3200); }
+async function guard(fn) { try { await fn(); } catch (e) { toast('Error: ' + e.message); } }
+
+/** Estado de una licencia: suspended | expired | soon | unused | active */
+function status(r) {
+  if (!r.is_active) return 'suspended';
+  if (r.expires_at && new Date(r.expires_at) < new Date()) return 'expired';
+  if (!r.hardware_id) return 'unused';
+  if (r.expires_at && new Date(r.expires_at) - Date.now() < 7 * DAY) return 'soon';
+  return 'active';
+}
+const LABEL = { active: ['En uso', 'b-ok'], unused: ['Sin usar', 'b-unused'], suspended: ['Suspendida', 'b-sus'], expired: ['Vencida', 'b-exp'], soon: ['Vence pronto', 'b-soon'] };
+
+// ───────── Estado de la pantalla ─────────
+let data = [], filter = 'all', selected = new Set(), editing = null;
+let products = [LEGACY_PRODUCT], prodFilter = 'all'; // prodFilter: 'all' o el código de un programa
+
+const prodOf = (r) => r.product || LEGACY_PRODUCT.code;
+const prodByCode = (c) => products.find((p) => p.code === c);
+const prodName = (c) => (prodByCode(c) || { name: c }).name;
+/** Agrega el programa a lo que se guarda (solo si el servidor ya tiene sql/5; si no, se guarda como antes). */
+const withProd = (obj, code) => (MULTI_OK ? { ...obj, product: code } : obj);
+/** Botones de elección (los <select> salen vacíos en Electron). `value` = código elegido; `onPick(código)` al pulsar. */
+function chips(el, items, value, onPick) {
+  el.innerHTML = items.map(([code, label]) => `<button type="button" class="chip ${code === value ? 'on' : ''}" data-c="${esc(code)}">${esc(label)}</button>`).join('');
+  el.onclick = (e) => { const b = e.target.closest('button[data-c]'); if (!b) return; onPick(b.dataset.c); };
+}
+
+async function load() {
+  const [list, prods] = await Promise.all([api.list(), api.prodList()]);
+  data = list;
+  products = prods && prods.length ? prods : [LEGACY_PRODUCT];
+  if (prodFilter !== 'all' && !prodByCode(prodFilter)) prodFilter = 'all';
+  selected = new Set([...selected].filter((id) => data.some((r) => r.id === id)));
+  render();
+}
+
+function render() {
+  chips($('prodBar'), [['all', `Todos (${data.length})`], ...products.map((p) => [p.code, `${p.name} (${data.filter((r) => prodOf(r) === p.code).length})`])], prodFilter, (c) => { prodFilter = c; selected.clear(); render(); });
+  $('prodBar').hidden = products.length < 2; // con un solo programa no hace falta el filtro
+  const scope = prodFilter === 'all' ? data : data.filter((r) => prodOf(r) === prodFilter);
+  const st = scope.map(status);
+  const n = (f) => st.filter(f).length;
+  const recent = scope.filter((r) => r.last_seen_at && Date.now() - new Date(r.last_seen_at) < DAY).length;
+  const cards = [
+    ['all', scope.length, 'Total'], ['active', n((s) => s === 'active' || s === 'soon'), 'En uso'], ['unused', n((s) => s === 'unused'), 'Sin usar'],
+    ['soon', n((s) => s === 'soon'), 'Vencen en 7 días'], ['expired', n((s) => s === 'expired'), 'Vencidas'], ['suspended', n((s) => s === 'suspended'), 'Suspendidas'], ['recent', recent, 'Conectadas hoy'],
+  ];
+  $('cards').innerHTML = cards.map(([k, v, l]) => `<div class="card ${filter === k ? 'on' : ''}" data-f="${k}"><b>${v}</b><span>${l}</span></div>`).join('');
+
+  const q = $('q').value.trim().toLowerCase();
+  const list = scope.filter((r) => {
+    const s = status(r);
+    if (filter === 'active' && !(s === 'active' || s === 'soon')) return false;
+    if (['unused', 'soon', 'expired', 'suspended'].includes(filter) && s !== filter) return false;
+    if (filter === 'recent' && !(r.last_seen_at && Date.now() - new Date(r.last_seen_at) < DAY)) return false;
+    return !q || [r.key_code, r.client_name, r.contact, r.phone, r.notes].some((x) => String(x || '').toLowerCase().includes(q));
+  });
+  $('count').textContent = `${list.length} de ${scope.length}`;
+  $('rows').innerHTML = list.map((r) => {
+    const s = status(r), [lab, cls] = LABEL[s];
+    const left = r.expires_at ? Math.ceil((new Date(r.expires_at) - Date.now()) / DAY) : null;
+    return `<tr data-id="${r.id}">
+      <td><input type="checkbox" class="sel" style="width:auto" ${selected.has(r.id) ? 'checked' : ''}></td>
+      <td class="key">${esc(r.key_code)} <button class="sm" data-a="copy" title="Copiar clave">⧉</button></td>
+      <td>${esc(r.client_name)}${products.length > 1 ? `<span class="ptag">${esc(prodName(prodOf(r)))}</span>` : ''}${r.contact || r.phone ? `<div class="mut" style="font-size:12px">${esc([r.contact, r.phone].filter(Boolean).join(' · '))}</div>` : ''}</td>
+      <td><span class="badge ${cls}">${lab}</span>${r.suspended_reason && s === 'suspended' ? `<div class="mut" style="font-size:12px">${esc(r.suspended_reason)}</div>` : ''}<div class="mut extra">${r.hardware_id ? 'Activado ' + fmtDate(r.activated_at) : 'Libre'} · ${ago(r.last_seen_at)}</div></td>
+      <td class="mut">${r.hardware_id ? 'Activado ' + fmtDate(r.activated_at) : 'Libre'}</td>
+      <td>${r.expires_at ? fmtDate(r.expires_at) + `<div class="mut" style="font-size:12px">${left >= 0 ? 'en ' + left + ' d' : 'hace ' + -left + ' d'}</div>` : '<span class="mut">No vence</span>'}</td>
+      <td class="mut">${ago(r.last_seen_at)}</td>
+      <td><div class="acts">
+        ${r.is_active ? '<button class="sm dng" data-a="suspend">Suspender</button>' : '<button class="sm" data-a="activate">Reactivar</button>'}
+        <button class="sm" data-a="pay" title="Registrar pago (30 días, 6 meses o 1 año) y reactivar">Registrar pago</button>
+        <button class="sm" data-a="free" ${r.hardware_id ? '' : 'disabled'} title="Permite activarla en otra PC">Liberar PC</button>
+        <button class="sm wa ${['soon', 'expired', 'suspended'].includes(s) ? 'alert' : ''}" data-a="wa" ${waNumber(r.phone) ? '' : 'disabled'} title="${waNumber(r.phone) ? 'Avisar por WhatsApp (el mensaje queda escrito; tú pulsas Enviar)' : 'Sin celular: agrégalo en Editar'}">WhatsApp</button>
+        <button class="sm" data-a="edit">Editar</button>
+        <button class="sm" data-a="log">Historial</button>
+        <button class="sm dng" data-a="del">✕</button>
+      </div></td></tr>`;
+  }).join('') || '<tr><td colspan="8" class="mut" style="text-align:center;padding:30px">Sin resultados</td></tr>';
+  $('bulk').hidden = !selected.size;
+  $('nSel').textContent = `${selected.size} seleccionadas`;
+  $('all').checked = list.length > 0 && list.every((r) => selected.has(r.id));
+}
+
+// ───────── Acciones ─────────
+// Planes de pago: 30 días exactos, 6 meses y 1 año de calendario. Se suma al vencimiento actual si aún no pasó; si ya venció, desde hoy.
+const PLANS = { d30: '30 días', m6: '6 meses', y1: '1 año' };
+const payPatch = (r, plan = 'd30') => {
+  const d = new Date(Math.max(Date.now(), r.expires_at ? new Date(r.expires_at) : 0));
+  if (plan === 'd30') d.setTime(d.getTime() + 30 * DAY);
+  else {
+    const day = d.getDate(); d.setDate(1);
+    d.setMonth(d.getMonth() + (plan === 'm6' ? 6 : 12));
+    d.setDate(Math.min(day, new Date(d.getFullYear(), d.getMonth() + 1, 0).getDate())); // 31 ene + 1 mes no salta de mes
+  }
+  return { is_active: true, suspended_reason: null, expires_at: d.toISOString() };
+};
+// Cuadro propio para elegir el plan (los <select> salen vacíos en Electron). Devuelve 'd30' | 'm6' | 'y1' o null.
+const askPlan = (n) => new Promise((resolve) => {
+  const d = $('dPay'); let out = null;
+  $('pFor').textContent = n === 1 ? 'Se sumará al vencimiento actual si aún no vence; si ya venció, cuenta desde hoy.' : `Se aplicará a ${n} licencias. Cada una suma desde su vencimiento (o desde hoy si ya venció).`;
+  d.querySelectorAll('[data-plan]').forEach((b) => { b.onclick = () => { out = b.dataset.plan; d.close(); }; });
+  $('pCancel').onclick = () => d.close();
+  d.onclose = () => resolve(out);
+  d.showModal();
+});
+const byId = (id) => data.find((r) => r.id === id);
+
+async function doAction(a, ids) {
+  const rows = ids.map(byId).filter(Boolean);
+  if (a === 'suspend') {
+    const reason = ids.length > 1 ? 'Falta de pago' : (await askReason());
+    if (reason === null) return;
+    await api.update(ids, { is_active: false, suspended_reason: reason || null });
+    toast(`Suspendidas: ${ids.length}. Se bloquean en su próxima verificación (máx. 6 h con el programa abierto).`);
+  } else if (a === 'activate') { await api.update(ids, { is_active: true, suspended_reason: null }); toast('Reactivadas.'); }
+  else if (a === 'pay') {
+    const plan = await askPlan(rows.length); if (!plan) return;
+    for (const r of rows) await api.update([r.id], payPatch(r, plan));
+    toast(`Pago registrado: vencimiento +${PLANS[plan]}.`);
+  }
+  else if (a === 'free') {
+    if (!confirm('¿Liberar el equipo? La clave podrá activarse en otra PC y la actual dejará de funcionar.')) return;
+    await api.update(ids, { hardware_id: null, activated_at: null }); toast('Equipo liberado.');
+  }
+  else if (a === 'del') {
+    if (!confirm(`¿Eliminar ${rows.length === 1 ? rows[0].key_code : rows.length + ' licencias'} definitivamente? Esta acción no se puede deshacer. (Para bloquear, usa Suspender.)`)) return;
+    await api.remove(ids); toast('Eliminada.');
+  }
+  await load();
+}
+// Cuadro propio: prompt() no existe en Electron. Devuelve el motivo, o null si se cancela.
+const askReason = () => new Promise((resolve) => {
+  const d = $('dReason'); let out = null;
+  $('rText').value = 'Falta de pago';
+  $('rOk').onclick = () => { out = $('rText').value.trim(); d.close(); };
+  $('rCancel').onclick = () => d.close();
+  d.onclose = () => resolve(out);
+  d.showModal();
+});
+
+$('rows').addEventListener('click', (e) => {
+  const tr = e.target.closest('tr[data-id]'); if (!tr) return;
+  const id = Number(tr.dataset.id), r = byId(id);
+  if (e.target.classList.contains('sel')) { e.target.checked ? selected.add(id) : selected.delete(id); return render(); }
+  const a = e.target.dataset.a; if (!a) return;
+  if (a === 'copy') return void navigator.clipboard.writeText(r.key_code).then(() => toast('Clave copiada.'));
+  if (a === 'wa') return openWa(r);
+  if (a === 'edit') return openEdit(r);
+  if (a === 'log') return guard(() => openLog(r));
+  guard(() => doAction(a, [id]));
+});
+$('all').addEventListener('change', (e) => {
+  document.querySelectorAll('#rows tr[data-id]').forEach((tr) => (e.target.checked ? selected.add(Number(tr.dataset.id)) : selected.delete(Number(tr.dataset.id))));
+  render();
+});
+$('bulk').addEventListener('click', (e) => { const b = e.target.dataset.bulk; if (b) guard(() => doAction(b === 'suspend' ? 'suspend' : b === 'activate' ? 'activate' : 'pay', [...selected])); });
+$('cards').addEventListener('click', (e) => { const c = e.target.closest('.card'); if (c) { filter = c.dataset.f; render(); } });
+$('q').addEventListener('input', render);
+$('bRefresh').addEventListener('click', () => guard(async () => { await load(); toast('Actualizado.'); }));
+
+// ───────── WhatsApp ─────────
+const DESK = window.licDesk || null; // solo existe dentro del programa (Electron)
+const DEFAULT_CC = '593'; // Ecuador: 0991234567 → 593991234567
+/** Celular en formato internacional (solo dígitos) o null si no es válido. */
+function waNumber(p) {
+  let d = String(p || '').replace(/\D/g, '');
+  if (!d) return null;
+  if (String(p).trim().startsWith('+') || d.startsWith('00')) d = d.replace(/^00/, '');
+  else if (d.startsWith('0')) d = DEFAULT_CC + d.slice(1);
+  else if (d.length <= 9) d = DEFAULT_CC + d;
+  return d.length >= 8 && d.length <= 15 ? d : null;
+}
+/** Mensaje de aviso según el estado de la licencia. */
+function waMessage(r) {
+  const who = (r.contact || r.client_name || '').trim(), s = status(r), prog = prodName(prodOf(r));
+  const hi = `Hola${who ? ' ' + who : ''}, le saludamos de NAZ Tech.`;
+  if (r.expires_at && (s === 'expired' || s === 'suspended') && new Date(r.expires_at) < new Date())
+    return `${hi} Su licencia de ${prog} venció el ${fmtDate(r.expires_at)}. Para continuar usando el programa, por favor realice su pago y avísenos para reactivarla. ¡Gracias!`;
+  if (s === 'suspended') return `${hi} Su licencia de ${prog} se encuentra suspendida. Por favor comuníquese con nosotros para regularizarla. ¡Gracias!`;
+  if (r.expires_at) {
+    const left = Math.ceil((new Date(r.expires_at) - Date.now()) / DAY);
+    const when = left <= 0 ? 'hoy' : left === 1 ? 'mañana' : `en ${left} días`;
+    return `${hi} Le recordamos que su licencia de ${prog} vence el ${fmtDate(r.expires_at)} (${when}). Para evitar que el servicio se suspenda, por favor realice su pago antes de esa fecha. ¡Gracias!`;
+  }
+  return `${hi} Le escribimos sobre su licencia de ${prog}. ¿Podemos ayudarle en algo?`;
+}
+function openWa(r) {
+  const n = waNumber(r.phone); if (!n) return toast('Esta licencia no tiene un celular válido: agrégalo en Editar.');
+  if (DESK) { showWa(true); DESK.waOpen(n, waMessage(r)); toast('Chat abierto: revisa el mensaje y pulsa Enviar en WhatsApp.'); }
+  else window.open(`https://wa.me/${n}?text=${encodeURIComponent(waMessage(r))}`, '_blank', 'noopener'); // en un navegador (modo demo)
+}
+let waOn = false;
+function pushWaBounds() {
+  if (!DESK) return;
+  const r = $('waSlot').getBoundingClientRect();
+  DESK.waBounds(waOn ? { x: r.x, y: r.y, width: r.width, height: r.height } : { x: 0, y: 0, width: 0, height: 0 });
+}
+function showWa(on) {
+  if (!DESK) return;
+  waOn = on; $('waPane').hidden = !on; $('waSplit').hidden = !on; $('bWa').classList.toggle('alert', on);
+  requestAnimationFrame(pushWaBounds);
+  try { localStorage.setItem('waOn', on ? '1' : '0'); } catch {}
+}
+if (DESK) {
+  $('bWa').hidden = false;
+  $('bWa').addEventListener('click', () => showWa(!waOn));
+  $('waClose').addEventListener('click', () => showWa(false));
+  $('waBack').addEventListener('click', () => DESK.waNav('back'));
+  $('waFwd').addEventListener('click', () => DESK.waNav('forward'));
+  $('waReload').addEventListener('click', () => DESK.waNav('reload'));
+  $('waIn').addEventListener('click', () => DESK.waZoom('in'));
+  $('waOut').addEventListener('click', () => DESK.waZoom('out'));
+  $('waAuto').addEventListener('click', () => DESK.waZoom('auto'));
+  DESK.onWaState((s) => {
+    $('waBack').disabled = !s.canBack; $('waFwd').disabled = !s.canFwd; $('waZ').textContent = s.zoom + '%';
+    $('waBadge').textContent = s.unread ? `(${s.unread})` : '';
+  });
+  // Tamaño del panel: se arrastra la barra del borde (doble clic = tamaño inicial) y se recuerda.
+  // Posición: derecha → abajo → arriba. En vertical el panel usa alto (--wah); en horizontal, ancho (--waw).
+  const POS = ['right', 'bottom', 'top'], POS_LABEL = { right: 'Derecha', bottom: 'Abajo', top: 'Arriba' };
+  let pos = 'right';
+  const horiz = () => pos === 'right';
+  const key = () => (horiz() ? 'waW' : 'waH'), prop = () => (horiz() ? '--waw' : '--wah');
+  const clampW = (w) => (horiz() ? Math.max(320, Math.min(w, Math.round(window.innerWidth * 0.8))) : Math.max(180, Math.min(w, Math.round(window.innerHeight * 0.8))));
+  const setW = (w) => { if (w == null) document.documentElement.style.removeProperty(prop()); else document.documentElement.style.setProperty(prop(), clampW(w) + 'px'); };
+  const loadSize = () => { try { const w = Number(localStorage.getItem(key())); if (w) setW(w); } catch {} };
+  const setPos = (p) => {
+    pos = POS.includes(p) ? p : 'right'; $('app').dataset.pos = pos; $('waPos').textContent = POS_LABEL[pos];
+    loadSize(); try { localStorage.setItem('waPos', pos); } catch {}
+    requestAnimationFrame(pushWaBounds);
+  };
+  $('waPos').addEventListener('click', () => setPos(POS[(POS.indexOf(pos) + 1) % POS.length]));
+  try { setPos(localStorage.getItem('waPos')); } catch { setPos('right'); }
+  const split = $('waSplit');
+  split.addEventListener('pointerdown', (e) => {
+    split.setPointerCapture(e.pointerId); split.classList.add('drag'); DESK.waVisible(false); // la vista nativa de WhatsApp robaría el ratón
+    document.body.style.userSelect = 'none';
+  });
+  split.addEventListener('pointermove', (e) => { if (split.hasPointerCapture(e.pointerId)) setW(pos === 'right' ? window.innerWidth - e.clientX : pos === 'bottom' ? window.innerHeight - e.clientY : e.clientY); });
+  const endDrag = (e) => {
+    if (!split.classList.contains('drag')) return;
+    split.classList.remove('drag'); document.body.style.userSelect = '';
+    const r = $('waPane').getBoundingClientRect();
+    try { localStorage.setItem(key(), String(Math.round(horiz() ? r.width : r.height))); } catch {}
+    DESK.waVisible(!document.querySelector('dialog[open]')); pushWaBounds();
+  };
+  split.addEventListener('pointerup', endDrag); split.addEventListener('pointercancel', endDrag);
+  split.addEventListener('dblclick', () => { setW(null); try { localStorage.removeItem(key()); } catch {} requestAnimationFrame(pushWaBounds); });
+  window.addEventListener('resize', () => { const r = $('waPane').getBoundingClientRect(); const w = horiz() ? r.width : r.height; if (w > (horiz() ? window.innerWidth : window.innerHeight) * 0.8) setW(w); });
+  new ResizeObserver(pushWaBounds).observe($('waSlot'));
+  window.addEventListener('resize', pushWaBounds);
+  // La vista de WhatsApp es nativa y quedaría encima de los cuadros de diálogo: se oculta mientras haya uno abierto.
+  const sync = () => DESK.waVisible(!document.querySelector('dialog[open]'));
+  const show = HTMLDialogElement.prototype.showModal;
+  HTMLDialogElement.prototype.showModal = function () { show.call(this); sync(); };
+  document.addEventListener('close', () => setTimeout(sync, 0), true);
+  try { if (localStorage.getItem('waOn') === '1') showWa(true); } catch {}
+}
+
+// Editar / nueva
+let ePick = null;
+function pickEditProd(code) { ePick = code; chips($('eProd'), products.map((p) => [p.code, p.name]), ePick, pickEditProd); }
+function openEdit(r) {
+  editing = r;
+  pickEditProd(r ? prodOf(r) : (prodFilter !== 'all' ? prodFilter : products[0].code));
+  $('eProd').hidden = !MULTI_OK;
+  $('eTitle').textContent = r ? 'Editar licencia' : 'Nueva licencia';
+  $('eKey').textContent = r ? r.key_code : 'La clave se genera automáticamente.';
+  $('eName').value = r?.client_name || ''; $('eContact').value = r?.contact || ''; $('ePhone').value = r?.phone || '';
+  $('eExp').value = r?.expires_at ? r.expires_at.slice(0, 10) : ''; $('eReason').value = r?.suspended_reason || ''; $('eNotes').value = r?.notes || '';
+  $('dEdit').showModal();
+}
+$('bNew').addEventListener('click', () => openEdit(null));
+$('eCancel').addEventListener('click', () => $('dEdit').close());
+$('eSave').addEventListener('click', () => guard(async () => {
+  const name = $('eName').value.trim(); if (!name) return toast('Escribe el nombre del cliente.');
+  const patch = { client_name: name, contact: $('eContact').value.trim() || null, phone: $('ePhone').value.trim() || null, notes: $('eNotes').value.trim() || null, suspended_reason: $('eReason').value.trim() || null,
+    expires_at: $('eExp').value ? new Date($('eExp').value + 'T23:59:59').toISOString() : null };
+  if (editing) { if (MULTI_OK && ePick !== prodOf(editing) && !confirm(`¿Pasar esta licencia de ${prodName(prodOf(editing))} a ${prodName(ePick)}? La clave actual dejará de servir en el programa anterior.`)) return; await api.update([editing.id], withProd(patch, ePick)); }
+  else await api.insert([withProd({ ...patch, key_code: newKey(ePick) }, ePick)]);
+  $('dEdit').close(); toast('Guardado.'); await load();
+}));
+
+// Claves aleatorias PREFIJO-XXXX-XXXX-XXXX (sin 0/O/1/I). El prefijo es el del programa (ARCA, BAR…).
+const ALPHA = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
+function newKey(code) {
+  const prefix = (prodByCode(code) || LEGACY_PRODUCT).key_prefix;
+  const b = crypto.getRandomValues(new Uint8Array(12));
+  const s = [...b].map((x) => ALPHA[x % 32]).join('');
+  return `${prefix}-${s.slice(0, 4)}-${s.slice(4, 8)}-${s.slice(8)}`;
+}
+let bPick = null;
+function pickBatchProd(code) { bPick = code; chips($('bProdBox'), products.map((p) => [p.code, p.name]), bPick, pickBatchProd); }
+$('bBatch').addEventListener('click', () => { pickBatchProd(prodFilter !== 'all' ? prodFilter : products[0].code); $('bProdBox').hidden = !MULTI_OK; $('dBatch').showModal(); });
+$('bCancel').addEventListener('click', () => $('dBatch').close());
+$('bGo').addEventListener('click', () => guard(async () => {
+  const n = Math.max(1, Math.min(200, Number($('bN').value) || 0)), base = $('bName').value.trim() || 'Sin asignar';
+  const keys = new Set(); while (keys.size < n) keys.add(newKey(bPick));
+  const list = [...keys].map((k, i) => ({ key_code: k, client_name: `${base} #${String(i + 1).padStart(3, '0')}` }));
+  await api.insert(list.map((x) => withProd(x, bPick)));
+  download(`licencias-lote-${new Date().toISOString().slice(0, 10)}.csv`, toCsv(list.map((x) => ({ programa: prodName(bPick), ...x }))));
+  $('dBatch').close(); toast(`${n} licencias creadas; se descargó el CSV con las claves.`); await load();
+}));
+
+// Actualizaciones (versiones y parches) de cada programa
+let relHash = null, relSize = 0, relProd = null, ptWhere = 'storage';
+const fmtMB = (n) => (n ? (n / 1048576).toFixed(1) + ' MB' : '—');
+async function renderRel() {
+  if (!relProd || !prodByCode(relProd)) relProd = prodFilter !== 'all' ? prodFilter : products[0].code;
+  $('relTitle').textContent = `Actualizaciones de ${prodName(relProd)}`;
+  $('relProdBox').hidden = products.length < 2;
+  chips($('relProdBox'), products.map((p) => [p.code, p.name]), relProd, (c) => guard(async () => { relProd = c; relHash = null; $('rFile').value = ''; $('rHash').textContent = ''; ptReset(); await renderRel(); }));
+  const list = (await api.relList()).filter((r) => (r.product || LEGACY_PRODUCT.code) === relProd);
+  $('relList').innerHTML = list.length ? `<table style="min-width:0"><thead><tr><th>Versión</th><th>Fecha</th><th>Tamaño</th><th>Estado</th><th></th></tr></thead><tbody>${list.map((r) => `<tr data-rid="${r.id}">
+    <td><b>${esc(r.version)}</b>${r.kind === 'patch' ? ` <span class="badge b-soon">parche · para ${esc(r.base_version)}</span>` : ''}${r.mandatory ? ' <span class="badge b-exp">obligatoria</span>' : ''}${r.notes ? `<div class="mut" style="font-size:12px;white-space:normal">${esc(r.notes)}</div>` : ''}</td>
+    <td class="mut">${fmtDate(r.created_at)}</td><td class="mut">${fmtMB(r.size_bytes)}</td>
+    <td><span class="badge ${r.published ? 'b-ok' : 'b-unused'}">${r.published ? 'Publicada' : 'Retirada'}</span></td>
+    <td><div class="acts"><button class="sm" data-r="tog">${r.published ? 'Retirar' : 'Publicar'}</button><button class="sm dng" data-r="del">✕</button></div></td></tr>`).join('')}</tbody></table>`
+    : '<div class="mut">Aún no hay versiones publicadas.</div>';
+}
+$('bRel').addEventListener('click', () => guard(async () => { await renderRel(); $('dRel').showModal(); }));
+$('rClose').addEventListener('click', () => $('dRel').close());
+// Cada selección recibe un turno: si el usuario elige otro archivo mientras se calcula la huella de uno grande,
+// el resultado viejo llega tarde y se descarta (antes lo sobrescribía y se publicaba la huella equivocada).
+let relTurn = 0, relFileRef = null;
+$('rFile').addEventListener('change', () => guard(async () => {
+  const turn = ++relTurn;
+  const f = $('rFile').files[0]; relHash = null; relSize = 0; relFileRef = null; $('rHash').textContent = '';
+  if (!f) return;
+  $('rHash').textContent = 'Calculando huella…';
+  const buf = await f.arrayBuffer();
+  const h = [...new Uint8Array(await crypto.subtle.digest('SHA-256', buf))].map((b) => b.toString(16).padStart(2, '0')).join('');
+  if (turn !== relTurn) return; // ya se eligió otro archivo
+  relHash = h; relSize = f.size; relFileRef = f;
+  $('rHash').textContent = `${f.name} · ${fmtMB(f.size)} · SHA-256 ${h}`;
+  const m = /(\d+\.\d+\.\d+)/.exec(f.name); if (m && !$('rVer').value) $('rVer').value = m[1];
+}));
+$('rPub').addEventListener('click', () => guard(async () => {
+  const version = $('rVer').value.trim(), url = $('rUrl').value.trim();
+  if (!/^\d+\.\d+\.\d+$/.test(version)) return toast('La versión debe ser como 1.0.1.');
+  if (!relHash) return toast($('rFile').files[0] ? 'Espere: todavía se está calculando la huella.' : 'Elige el archivo .exe para calcular su huella.');
+  if (relFileRef !== $('rFile').files[0]) return toast('La huella no corresponde al archivo elegido. Vuelva a elegirlo.');
+  if (!/^https:\/\//i.test(url)) return toast('El enlace debe empezar con https://');
+  if (!confirm(`¿Publicar la versión ${version} de ${prodName(relProd)}? Los clientes con licencia la recibirán la próxima vez que abran el programa.`)) return;
+  if ((await api.relList()).some((r) => (r.product || LEGACY_PRODUCT.code) === relProd && (r.kind || 'full') === 'full' && r.version === version)) return toast(`Ya existe la versión ${version} de ${prodName(relProd)}.`);
+  await api.relInsert(withProd({ version, url, sha256: relHash, size_bytes: relSize, notes: $('rNotes').value.trim() || null, mandatory: $('rMand').checked }, relProd));
+  $('rVer').value = ''; $('rUrl').value = ''; $('rNotes').value = ''; $('rMand').checked = false; $('rFile').value = ''; $('rHash').textContent = ''; relHash = null; relFileRef = null; relTurn++;
+  toast('Versión publicada.'); await renderRel();
+}));
+$('relList').addEventListener('click', (e) => guard(async () => {
+  const b = e.target.closest('button[data-r]'); if (!b) return;
+  const id = Number(b.closest('tr').dataset.rid), r = (await api.relList()).find((x) => x.id === id); if (!r) return;
+  if (b.dataset.r === 'tog') { await api.relUpdate(id, { published: !r.published }); toast(r.published ? 'Versión retirada: ya no se ofrece.' : 'Versión publicada.'); }
+  else if (confirm(`¿Eliminar ${r.kind === 'patch' ? 'el parche' : 'la versión'} ${r.version}? (Para dejar de ofrecerlo basta con Retirar.)`)) {
+    await api.relRemove(id);
+    if (r.kind === 'patch') await api.fileRemove(r.url).catch(() => {}); // también se borra el archivo guardado en Supabase
+    toast('Eliminado.');
+  }
+  await renderRel();
+}));
+
+// Parches (.arcapatch): gzip de un JSON { format, version, base, notes, files:[{p,b64}] }; se lee aquí solo para mostrar y validar lo que se va a publicar.
+const SEMVER = /^\d+\.\d+\.\d+$/;
+let ptMeta = null, ptFile = null;
+function ptReset() { ptMeta = null; ptFile = null; ptWhere = 'storage'; $('ptUrlBox').hidden = true; $('ptWhere').querySelectorAll('button').forEach((x) => x.classList.toggle('on', x.dataset.w === 'storage')); $('ptFile').value = ''; $('ptUrl').value = ''; $('ptNotes').value = ''; $('ptMand').checked = false; $('ptInfo').textContent = ''; }
+async function readPatchFile(f) {
+  const buf = await f.arrayBuffer();
+  const sha = [...new Uint8Array(await crypto.subtle.digest('SHA-256', buf))].map((b) => b.toString(16).padStart(2, '0')).join('');
+  let j;
+  try { j = JSON.parse(await new Response(new Blob([buf]).stream().pipeThrough(new DecompressionStream('gzip'))).text()); }
+  catch { throw new Error('Ese archivo no es un parche válido.'); }
+  if (!j || j.format !== 1 || !SEMVER.test(j.version) || !SEMVER.test(j.base) || !Array.isArray(j.files)) throw new Error('El parche tiene un formato desconocido.');
+  const paths = j.files.map((x) => String(x.p));
+  for (const need of ['dist/server.js', 'db/schema.sql']) if (!paths.includes(need)) throw new Error(`El parche está incompleto: falta ${need}.`);
+  if (!paths.some((p) => p.startsWith('public/'))) throw new Error('El parche está incompleto: falta la carpeta public/.');
+  if (paths.some((p) => !/^(dist|public|db)\//.test(p) || p.includes('..') || p.includes('\\'))) throw new Error('El parche trae rutas no permitidas.');
+  return { version: j.version, base: j.base, notes: String(j.notes || ''), count: paths.length, size: f.size, sha };
+}
+$('ptWhere').addEventListener('click', (e) => {
+  const b = e.target.closest('button[data-w]'); if (!b) return;
+  ptWhere = b.dataset.w; $('ptUrlBox').hidden = ptWhere !== 'url';
+  $('ptWhere').querySelectorAll('button').forEach((x) => x.classList.toggle('on', x === b));
+});
+let ptTurn = 0;
+$('ptFile').addEventListener('change', () => guard(async () => {
+  const turn = ++ptTurn;
+  ptMeta = null; $('ptInfo').textContent = '';
+  const f = $('ptFile').files[0]; ptFile = f || null; if (!f) return;
+  if (f.size > 40 * 1048576) { ptReset(); throw new Error('El parche pesa más de 40 MB.'); }
+  let meta;
+  try { meta = await readPatchFile(f); } catch (e) { if (turn === ptTurn) ptReset(); throw e; }
+  if (turn !== ptTurn) return; // ya se eligió otro archivo
+  ptMeta = meta;
+  $('ptInfo').innerHTML = `Parche <b>${esc(ptMeta.version)}</b> para el programa <b>${esc(ptMeta.base)}</b> · ${ptMeta.count} archivos · ${fmtMB(ptMeta.size)}<br>SHA-256 ${ptMeta.sha}`;
+  if (!$('ptNotes').value) $('ptNotes').value = ptMeta.notes;
+}));
+$('ptPub').addEventListener('click', () => guard(async () => {
+  if (!ptMeta || !ptFile) return toast('Elige el archivo .arcapatch.');
+  if (ptFile !== $('ptFile').files[0]) return toast('El parche leído no corresponde al archivo elegido. Vuelva a elegirlo.');
+  const where = ptWhere; let url = $('ptUrl').value.trim();
+  if (where === 'url' && !/^https:\/\//i.test(url)) return toast('El enlace debe empezar con https://');
+  const dup = (await api.relList()).find((r) => (r.product || LEGACY_PRODUCT.code) === relProd && r.kind === 'patch' && r.version === ptMeta.version && r.base_version === ptMeta.base);
+  if (dup) return toast(`Ya existe el parche ${ptMeta.version} para ${ptMeta.base}. Cambia el número de versión y vuelve a generarlo.`);
+  if (!confirm(`¿Publicar el parche ${ptMeta.version}? Lo recibirán los equipos con ${prodName(relProd)} ${ptMeta.base} la próxima vez que abran el programa.`)) return;
+  let uploaded = false;
+  $('ptPub').disabled = true;
+  try {
+    // ArcaDesk Pro conserva su carpeta de siempre (base/versión); los demás programas van en su propia carpeta.
+    const folder = relProd === LEGACY_PRODUCT.code ? ptMeta.base : `${relProd}/${ptMeta.base}`;
+    if (where === 'storage') { url = await api.fileUpload(`${folder}/${ptMeta.version}-${ptMeta.sha.slice(0, 12)}.arcapatch`, ptFile); uploaded = true; }
+    try {
+      await api.relInsert(withProd({ kind: 'patch', base_version: ptMeta.base, version: ptMeta.version, url, sha256: ptMeta.sha, size_bytes: ptMeta.size, notes: $('ptNotes').value.trim() || null, mandatory: $('ptMand').checked }, relProd));
+    } catch (e) { if (uploaded) await api.fileRemove(url).catch(() => {}); throw e; } // no dejar archivos huérfanos si no se pudo registrar
+  } finally { $('ptPub').disabled = false; }
+  ptReset(); toast('Parche publicado.'); await renderRel();
+}));
+
+// Programas: cada programa que hagamos se registra aquí y usa este mismo servidor de licencias
+const slug = (s) => s.normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '').slice(0, 31);
+// Dónde se descarga cada programa (páginas de versiones en GitHub). Un programa nuevo se agrega aquí.
+const DOWNLOADS = {
+  'arcadesk-pro': 'https://github.com/Ardariel-NAZ/ArcaDeskPro-descargas/releases/latest',
+  bartune: 'https://github.com/Ardariel-NAZ/BarTune-descargas/releases',
+  aurumcore: 'https://github.com/Ardariel-NAZ/AurumCore-descargas/releases/latest',
+};
+function renderProd() {
+  $('prodList').innerHTML = `<table style="min-width:0"><thead><tr><th>Programa</th><th>Identificador</th><th>Prefijo</th><th>Licencias</th><th>Descarga</th><th></th></tr></thead><tbody>${products.map((p) => {
+    const n = data.filter((r) => prodOf(r) === p.code).length;
+    const dl = DOWNLOADS[p.code];
+    return `<tr data-pc="${esc(p.code)}"><td><b>${esc(p.name)}</b></td><td class="mut">${esc(p.code)}</td><td class="mut">${esc(p.key_prefix)}-</td><td class="mut">${n}</td>
+      <td style="white-space:nowrap">${dl ? `<a href="${esc(dl)}" target="_blank" rel="noopener" title="${esc(dl)}" style="color:#7db3ff;font-weight:600;margin-right:6px">Abrir</a> <button class="sm" data-dl="${esc(dl)}" title="Copiar el enlace de descarga">Copiar enlace</button>` : '<span class="mut">—</span>'}</td>
+      <td>${MULTI_OK && p.code !== LEGACY_PRODUCT.code && !n ? '<button class="sm dng" data-pd="1" title="Eliminar (solo si no tiene licencias)">✕</button>' : ''}</td></tr>`;
+  }).join('')}</tbody></table>${MULTI_OK ? '' : '<div class="mut" style="margin-top:8px;color:#fcd34d">Falta ejecutar <code>sql/5-multi-programa.sql</code> en Supabase para poder agregar más programas.</div>'}`;
+}
+$('bProd').addEventListener('click', () => { renderProd(); $('dProd').showModal(); });
+$('pClose').addEventListener('click', () => $('dProd').close());
+$('pName').addEventListener('input', () => { if (!$('pCode').dataset.manual) $('pCode').value = slug($('pName').value); });
+$('pCode').addEventListener('input', () => { $('pCode').dataset.manual = '1'; });
+$('pAdd').addEventListener('click', () => guard(async () => {
+  if (!MULTI_OK) return toast('Primero ejecuta sql/5-multi-programa.sql en Supabase.');
+  const name = $('pName').value.trim(), code = $('pCode').value.trim() || slug(name), key_prefix = $('pPrefix').value.trim().toUpperCase();
+  if (!name) return toast('Escribe el nombre del programa.');
+  if (!/^[a-z0-9][a-z0-9-]{1,30}$/.test(code)) return toast('El identificador usa solo minúsculas, números y guiones (2 a 31 caracteres).');
+  if (!/^[A-Z0-9]{2,6}$/.test(key_prefix)) return toast('El prefijo son de 2 a 6 letras o números, ej. BAR.');
+  await api.prodInsert({ code, name, key_prefix });
+  $('pName').value = ''; $('pPrefix').value = ''; $('pCode').value = ''; delete $('pCode').dataset.manual;
+  toast(`Programa «${name}» agregado.`); await load(); renderProd();
+}));
+$('prodList').addEventListener('click', (e) => guard(async () => {
+  const dl = e.target.closest('button[data-dl]');
+  if (dl) { await navigator.clipboard.writeText(dl.dataset.dl); return toast('Enlace de descarga copiado.'); }
+  const b = e.target.closest('button[data-pd]'); if (!b) return;
+  const code = b.closest('tr').dataset.pc;
+  if (!confirm(`¿Eliminar el programa «${prodName(code)}»? Solo se puede si no tiene licencias ni versiones.`)) return;
+  await api.prodRemove(code); toast('Programa eliminado.'); await load(); renderProd();
+}));
+
+// Historial
+async function openLog(r) {
+  const items = await api.log(r.id);
+  $('lTitle').textContent = `Historial · ${r.client_name}`;
+  $('lList').innerHTML = items.length ? items.map((i) => `<li><b>${esc(i.event)}</b>${i.detail ? ' — ' + esc(i.detail) : ''}<div class="mut" style="font-size:12px">${new Date(i.at).toLocaleString('es-EC')} · ${esc(i.actor || '')}</div></li>`).join('') : '<li class="mut">Sin movimientos.</li>';
+  $('dLog').showModal();
+}
+$('lClose').addEventListener('click', () => $('dLog').close());
+
+// CSV
+const csvCell = (v) => { v = String(v ?? ''); if (/^[=+\-@\t\r]/.test(v)) v = "'" + v; return /[",\n]/.test(v) ? '"' + v.replace(/"/g, '""') + '"' : v; };
+function toCsv(rows) { const cols = Object.keys(rows[0] || { key_code: 1 }); return '﻿' + [cols.join(','), ...rows.map((r) => cols.map((c) => csvCell(r[c])).join(','))].join('\r\n'); }
+function download(name, text) { const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([text], { type: 'text/csv;charset=utf-8' })); a.download = name; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 2000); }
+$('bCsv').addEventListener('click', () => download(`licencias-${new Date().toISOString().slice(0, 10)}.csv`,
+  toCsv((prodFilter === 'all' ? data : data.filter((r) => prodOf(r) === prodFilter)).map((r) => ({ programa: prodName(prodOf(r)), clave: r.key_code, cliente: r.client_name, estado: LABEL[status(r)][0], contacto: r.contact, telefono: r.phone, vence: r.expires_at ? r.expires_at.slice(0, 10) : '', activada: r.activated_at ? r.activated_at.slice(0, 10) : '', ultima_conexion: r.last_seen_at || '', notas: r.notes })))));
+
+// ───────── Sesión ─────────
+async function enter() {
+  $('login').hidden = true; $('app').hidden = false; $('demoBar').hidden = !DEMO;
+  try { await load(); } catch (e) { toast('Error: ' + e.message); }
+  if (!DEMO && !data.length) toast('Sin datos: ¿el usuario tiene el rol license_admin? (ver sql/2-licencias-admin.sql)');
+}
+if (DEMO) enter();
+else {
+  sb.auth.getSession().then(({ data: { session } }) => { if (session) enter(); else $('login').hidden = false; });
+  $('loginForm').addEventListener('submit', async (e) => {
+    e.preventDefault(); $('loginBtn').disabled = true; $('loginErr').textContent = '';
+    const { error } = await sb.auth.signInWithPassword({ email: $('email').value.trim(), password: $('pass').value });
+    $('loginBtn').disabled = false;
+    if (error) $('loginErr').textContent = 'Correo o contraseña incorrectos.'; else { $('pass').value = ''; enter(); }
+  });
+  $('bOut').addEventListener('click', async () => { await sb.auth.signOut(); location.reload(); });
+}
+if (DEMO) $('bOut').hidden = true;
+</script>
+</body>
+</html>
